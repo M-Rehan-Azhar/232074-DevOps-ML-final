@@ -1,0 +1,25 @@
+# docker compose up --build   ->  UI http://localhost:4200  API http://localhost:5000/api/health
+name: virality-232074
+
+services:
+  backend:
+    build: ./backend
+    image: virality-backend:local
+    container_name: virality-backend
+    ports:
+      - "5000:5000"
+    environment:
+      CORS_ORIGINS: http://localhost:4200
+    restart: unless-stopped
+
+  frontend:
+    build: ./frontend
+    image: virality-frontend:local
+    container_name: virality-frontend
+    ports:
+      - "4200:80"
+    depends_on:
+      backend:
+        # Wait for the backend HEALTHCHECK, not just for the container to start.
+        condition: service_healthy
+    restart: unless-stopped
