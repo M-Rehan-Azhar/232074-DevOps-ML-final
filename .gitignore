@@ -25,3 +25,4 @@ data/multi_platform_social_sentiment_evolution.csv
 .DS_Store
 Thumbs.db
 *.log
+logs/

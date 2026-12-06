@@ -7,3 +7,4 @@ Dockerfile text eol=lf
 *.cbm binary
 *.png binary
 *.ico binary
+*.cmd text eol=crlf
