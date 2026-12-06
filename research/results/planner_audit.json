@@ -1,0 +1,29 @@
+{
+  "n_posts": 4000,
+  "grid_size": 3220,
+  "ungated_promised_gain_mean": 0.06271100513336068,
+  "ungated_promised_gain_median": 0.059543726235741445,
+  "share_posts_promised_gain_over_5pts": 0.65425,
+  "top_quintile": {
+    "predicted": 0.26733449430466893,
+    "realised": 0.24125,
+    "n": 800
+  },
+  "bottom_quintile": {
+    "predicted": 0.21518381024221966,
+    "realised": 0.24875,
+    "n": 800
+  },
+  "predicted_gap": 0.05215068406244927,
+  "realised_gap": -0.007500000000000007,
+  "realised_gap_ci": [
+    -0.05002859222516582,
+    0.0373170317199931
+  ],
+  "lever_evidence_p_values": {
+    "hour_of_day": 0.8909205847573275,
+    "day_of_week": 0.27894162747243373,
+    "media_type": 0.48331088666332855,
+    "num_hashtags": 0.8592268272898496
+  }
+}

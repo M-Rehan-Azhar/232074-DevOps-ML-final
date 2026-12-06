@@ -1,0 +1,2 @@
+platform,hour_of_day,day_of_week,followers,account_age_days,verified,topic,language,content_length,media_type,num_hashtags,sentiment_category,sentiment_positive,sentiment_negative,sentiment_neutral,toxicity_score,location
+Instagram,9,6,11218,1923,0,Food,English,41,Image,0,Positive,0.66,0.145,0.194,35.0,North America

@@ -1,0 +1,4 @@
+# Training / research pipeline (python ml/train.py etc.). Needs the full dataset in data/.
+-r ../backend/requirements-dev.txt
+scipy==1.18.1
+matplotlib==3.11.2

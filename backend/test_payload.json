@@ -1,0 +1,19 @@
+{
+  "platform": "Instagram",
+  "hour_of_day": 9,
+  "day_of_week": 6,
+  "followers": 11218,
+  "account_age_days": 1923,
+  "verified": 0,
+  "topic": "Food",
+  "language": "English",
+  "content_length": 41,
+  "media_type": "Image",
+  "num_hashtags": 0,
+  "sentiment_category": "Positive",
+  "sentiment_positive": 0.66,
+  "sentiment_negative": 0.145,
+  "sentiment_neutral": 0.194,
+  "toxicity_score": 35.0,
+  "location": "North America"
+}

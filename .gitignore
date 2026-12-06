@@ -1,0 +1,27 @@
+# Python
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.ruff_cache/
+catboost_info/
+
+# Angular
+frontend/node_modules/
+frontend/dist/
+frontend/.angular/
+
+# Data: the full 150k-row training CSV stays local (27 MB). Only the one-row
+# sample and the 3,000-row CI evaluation slice (no IDs, no engagement) are tracked.
+data/multi_platform_social_sentiment_evolution.csv
+
+# Secrets / environment
+.env
+.env.*
+!.env.example
+
+# OS / editor / logs
+.DS_Store
+Thumbs.db
+*.log

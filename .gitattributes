@@ -1,0 +1,9 @@
+# Normalise line endings in the repository; check out natively.
+* text=auto
+*.ps1 text eol=crlf
+*.sh text eol=lf
+Dockerfile text eol=lf
+*.conf text eol=lf
+*.cbm binary
+*.png binary
+*.ico binary
