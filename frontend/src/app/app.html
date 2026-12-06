@@ -1,0 +1,307 @@
+<header class="topbar">
+  <div class="brand">
+    <span class="logo" aria-hidden="true">
+      <svg viewBox="0 0 24 24"><path d="M3 17l5-6 4 4 8-10" /><circle cx="20" cy="5" r="2" /></svg>
+    </span>
+    <div>
+      <h1>Social Media Virality Studio</h1>
+      <p>Reach-Adjusted Virality &middot; 232074 &middot; Muhammad Rehan Azhar</p>
+    </div>
+  </div>
+  <nav class="tabs" role="tablist">
+    <button role="tab" [class.on]="tab() === 'predict'" (click)="tab.set('predict')">Predict</button>
+    <button role="tab" [class.on]="tab() === 'model'" (click)="tab.set('model')">Model &amp; research</button>
+  </nav>
+  <span class="status" [class]="'status ' + apiState()">
+    <i></i>
+    @switch (apiState()) {
+      @case ('online') { API online &middot; v{{ modelVersion() }} }
+      @case ('offline') { API offline }
+      @default { Checking API&hellip; }
+    }
+  </span>
+</header>
+
+@if (tab() === 'predict') {
+<main class="layout">
+  <!-- ============================== INPUT FORM ============================== -->
+  <form class="panel form" (ngSubmit)="predict()">
+    <div class="panel-head">
+      <div>
+        <h2>Describe the post</h2>
+        <p class="muted">Only information known <em>before</em> publishing &mdash; no likes, views or shares.</p>
+      </div>
+      <div class="row">
+        <button type="button" class="ghost" (click)="loadSample()">Load sample</button>
+        <button type="button" class="ghost" (click)="reset()">Reset</button>
+      </div>
+    </div>
+
+    @for (g of groups; track g.id) {
+      <fieldset>
+        <legend><span>{{ g.title }}</span><small>{{ g.hint }}</small></legend>
+        <div class="fields">
+          @for (f of g.fields; track f.name) {
+            <div class="field" [class.wide]="control(f) === 'chips' && (f.options?.length ?? 0) > 5">
+              <label [attr.for]="f.name">
+                {{ f.label }}
+                @if (control(f) === 'slider') { <output>{{ display(f) }}</output> }
+                @if (f.name === 'day_of_week' && values['day_of_week'] !== null) {
+                  <span class="badge">{{ isWeekend() ? 'Weekend' : 'Weekday' }}</span>
+                }
+              </label>
+              @switch (control(f)) {
+                @case ('chips') {
+                  <div class="chips" role="radiogroup" [attr.aria-label]="f.label">
+                    @for (o of f.options ?? []; track o) {
+                      <button type="button" role="radio" [attr.aria-checked]="values[f.name] === o"
+                              [class.on]="values[f.name] === o" (click)="set(f.name, o)">{{ optionLabel(f, o) }}</button>
+                    }
+                  </div>
+                }
+                @case ('select') {
+                  <select [id]="f.name" [name]="f.name" [(ngModel)]="values[f.name]" (ngModelChange)="touch()">
+                    <option [ngValue]="null" disabled>Choose&hellip;</option>
+                    @for (o of f.options ?? []; track o) { <option [ngValue]="o">{{ o }}</option> }
+                  </select>
+                }
+                @case ('slider') {
+                  <input type="range" [id]="f.name" [name]="f.name" [min]="f.min ?? 0" [max]="f.max ?? 100"
+                         [step]="step(f)" [(ngModel)]="values[f.name]" (ngModelChange)="touch()" />
+                  <div class="range-ends"><span>{{ f.min }}</span><span>{{ f.max }}</span></div>
+                }
+                @case ('number') {
+                  <input type="number" [id]="f.name" [name]="f.name" [min]="f.min ?? 0" [max]="f.max ?? null"
+                         step="1" [(ngModel)]="values[f.name]" (ngModelChange)="touch()" />
+                  <small class="muted">{{ f.min | number }} &ndash; {{ f.max | number }}</small>
+                }
+                @case ('toggle') {
+                  <button type="button" class="switch" role="switch" [attr.aria-checked]="values[f.name] === 1"
+                          [class.on]="values[f.name] === 1" (click)="set(f.name, values[f.name] === 1 ? 0 : 1)">
+                    <i></i>{{ values[f.name] === 1 ? 'Verified' : 'Not verified' }}
+                  </button>
+                }
+              }
+            </div>
+          }
+        </div>
+        @if (g.id === 'tone') {
+          <p class="note">The three tone scores are normalised to sum to 1 on the server.</p>
+        }
+      </fieldset>
+    }
+
+    <div class="submit-bar">
+      @if (error()) { <p class="error" role="alert">{{ error() }}</p> }
+      <button type="submit" class="primary" [disabled]="loading()">
+        {{ loading() ? 'Scoring…' : 'Predict virality' }}
+      </button>
+    </div>
+  </form>
+
+  <!-- ============================== RESULTS ============================== -->
+  <section class="results">
+    @if (result(); as r) {
+      <div class="panel" [class.dim]="stale()">
+        @if (stale()) { <p class="stale">Inputs changed &mdash; press <b>Predict</b> to refresh.</p> }
+        <div class="scores">
+          <div class="score primary-score">
+            <app-gauge [value]="r.rav.probability" [threshold]="r.rav.threshold" label="Breakout" [size]="168" />
+            <div>
+              <h3>{{ r.rav.label }}</h3>
+              <p class="muted">Chance this post beats 75% of <b>comparable</b> posts &mdash; same platform, similar audience size.</p>
+              <p class="lift">
+                <b>{{ r.rav.lift | number: '1.2-2' }}&times;</b> the typical rate of {{ r.rav.base_rate | percent: '1.0-0' }}
+              </p>
+            </div>
+          </div>
+          <div class="score secondary-score">
+            <app-gauge [value]="r.reach.probability" [threshold]="r.reach.threshold" label="Raw reach" [size]="112" />
+            <div>
+              <h4>{{ r.reach.label }}</h4>
+              <p class="muted small">Top 25% of all posts. Mostly decided by audience size.</p>
+              <div class="meter" [attr.aria-label]="'Audience larger than ' + (r.audience_percentile | number: '1.0-0') + ' percent of accounts'">
+                <span [style.width.%]="r.audience_percentile"></span>
+              </div>
+              <p class="small">Audience bigger than <b>{{ r.audience_percentile | number: '1.0-0' }}%</b> of accounts</p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="panel">
+        <h3>Why this breakout score?</h3>
+        <p class="muted small">Top factors pushing the score up or down (SHAP contributions, log-odds).</p>
+        <ul class="shap">
+          @for (c of r.explanation.rav; track c.feature) {
+            <li [title]="c.label + ': ' + c.value + ' (' + (c.contribution > 0 ? '+' : '') + c.contribution.toFixed(3) + ')'">
+              <span class="name">{{ c.label }} <small>{{ c.value }}</small></span>
+              <span class="axis">
+                <span class="bar" [class.neg]="c.contribution < 0"
+                      [style.width.%]="(c.contribution < 0 ? -c.contribution : c.contribution) / maxShap() * 50"></span>
+              </span>
+              <span class="val">{{ c.contribution > 0 ? '+' : '' }}{{ c.contribution | number: '1.2-2' }}</span>
+            </li>
+          }
+        </ul>
+        <p class="legend small"><i class="up"></i>raises &nbsp; <i class="down"></i>lowers the breakout score</p>
+      </div>
+
+      <div class="panel">
+        <div class="panel-head">
+          <div>
+            <h3>Posting planner</h3>
+            <p class="muted small">Evidence-gated: only levers with statistical support in the data can be changed.</p>
+          </div>
+          <button type="button" class="ghost" (click)="findPlan()" [disabled]="planning() || stale()">
+            {{ planning() ? 'Searching…' : plan() ? 'Search again' : 'Find best plan' }}
+          </button>
+        </div>
+        @if (plan(); as p) {
+          @if (p.verdict === 'no_supported_lever') {
+            <div class="verdict">
+              <b>No posting choice is backed by the data &mdash; so no change is recommended.</b>
+              <p class="small">None of the four levers changes how often posts break out in the training data
+                (&chi;&sup2; test, Bonferroni &alpha; = 0.0125):</p>
+              <ul class="pvals">
+                @for (k of leverKeys; track k) {
+                  <li>{{ leverName[k] }} <span>p = {{ p.levers[k].p_value | number: '1.2-2' }}</span></li>
+                }
+              </ul>
+            </div>
+          } @else {
+            <ol class="plans">
+              @for (pl of p.plans; track $index) {
+                <li>
+                  <div>
+                    <b>{{ pl.settings.day_name }} {{ pl.settings.hour_of_day }}:00</b>
+                    &middot; {{ pl.settings.media_type }} &middot; {{ pl.settings.num_hashtags }} hashtags
+                  </div>
+                  <div class="plan-score">
+                    {{ pl.probability | percent: '1.1-1' }}
+                    <small [class.pos]="pl.gain > 0">{{ pl.gain >= 0 ? '+' : '' }}{{ pl.gain * 100 | number: '1.1-1' }} pts</small>
+                  </div>
+                  <button type="button" class="link" (click)="applyPlan($index)">Apply</button>
+                </li>
+              }
+            </ol>
+          }
+          @let u = p.ungated_optimum;
+          <div class="curse">
+            <span class="tag">Not recommended</span>
+            <p>An unguarded optimiser would suggest <b>{{ u.settings.day_name }} {{ u.settings.hour_of_day }}:00 &middot;
+              {{ u.settings.media_type }} &middot; {{ u.settings.num_hashtags }} hashtags</b> and claim
+              {{ u.probability | percent: '1.1-1' }} ({{ u.gain >= 0 ? '+' : '' }}{{ u.gain * 100 | number: '1.1-1' }} pts).</p>
+            @if (card()?.planner_audit; as a) {
+              <p class="small muted">Held-out audit ({{ a.n_posts | number }} posts): settings the model rated favourable were
+                predicted to do {{ a.predicted_gap * 100 | number: '1.1-1' }} pts better, but actually did
+                {{ a.realised_gap * 100 | number: '1.1-1' }} pts (95% CI {{ a.realised_gap_ci[0] * 100 | number: '1.1-1' }} to
+                {{ a.realised_gap_ci[1] * 100 | number: '1.1-1' }}). That gain is model noise.</p>
+            }
+          </div>
+
+          <h4 class="sub">Observed breakout rate by posting hour &middot; 95% CI <small>(hours 1&ndash;3 have under 100 posts and are clipped)</small></h4>
+          <app-hour-chart [data]="p.levers.hour_of_day.observed" [current]="lastHour()" />
+          <div class="levers">
+            @for (k of ['media_type', 'day_of_week']; track k) {
+              @let ev = k === 'media_type' ? p.levers.media_type : p.levers.day_of_week;
+              @let sc = scale(ev.observed);
+              <div>
+                <h4 class="sub">{{ k === 'media_type' ? 'Media type' : 'Day' }} <small>p = {{ ev.p_value | number: '1.2-2' }}</small></h4>
+                @for (o of ev.observed; track o.option) {
+                  <div class="forest" [title]="optionName(k, o.option) + ': ' + (o.rate * 100).toFixed(1) + '% (95% CI ' + (o.ci_low * 100).toFixed(1) + '–' + (o.ci_high * 100).toFixed(1) + '%), n=' + o.n">
+                    <span class="lab">{{ optionName(k, o.option) }}</span>
+                    <span class="ci">
+                      <i class="whisker" [style.left.%]="sc(o.ci_low)" [style.width.%]="sc(o.ci_high) - sc(o.ci_low)"></i>
+                      <i class="pt" [style.left.%]="sc(o.rate)"></i>
+                    </span>
+                    <span class="num">{{ o.rate | percent: '1.1-1' }}</span>
+                  </div>
+                }
+              </div>
+            }
+          </div>
+          <p class="note">Overlapping intervals mean the differences are within noise. Audience size &mdash; not timing or
+            format &mdash; is what moves virality in this dataset.</p>
+        }
+      </div>
+      <p class="disclaimer">{{ r.disclaimer }}</p>
+    } @else {
+      <div class="panel empty">
+        <svg viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="26" /><path d="M20 38l8-9 6 6 10-13" /></svg>
+        <h3>No prediction yet</h3>
+        <p class="muted">Fill in the post details or press <b>Load sample</b>, then <b>Predict virality</b>.</p>
+        <ul class="explain">
+          <li><b>Breakout score</b> &mdash; will it outperform posts from accounts like yours?</li>
+          <li><b>Raw reach</b> &mdash; will it land in the global top 25%? (mostly follower count)</li>
+          <li><b>Planner</b> &mdash; the best hour, day and format for this post.</li>
+        </ul>
+      </div>
+    }
+  </section>
+</main>
+} @else {
+<main class="model">
+  @if (finding(); as f) {
+    <section class="panel callout">
+      <h2>Key research finding</h2>
+      <p>The original "viral" label is a <b>reach</b> label: a one-feature model using only follower count scores
+        <b>ROC-AUC {{ f.reachFollowers | number: '1.3-3' }}</b>, and the full 19-feature CatBoost model reaches
+        <b>{{ f.reachAuc | number: '1.3-3' }}</b>. Posting time, content and tone add almost nothing.</p>
+      <p>This app therefore also predicts <b>Reach-Adjusted Virality</b>: whether a post beats comparable posts
+        (same platform, follower band and measurement window). Here follower count alone scores
+        {{ f.ravFollowers | number: '1.3-3' }} and the full model {{ f.ravAuc | number: '1.3-3' }}. Isotonic calibration cut
+        the expected calibration error from {{ f.eceBefore | number: '1.3-3' }} to {{ f.eceAfter | number: '1.3-3' }}.</p>
+    </section>
+  }
+  @if (card(); as c) {
+    <section class="panel">
+      <h2>Held-out test metrics</h2>
+      <p class="muted small">{{ c.protocol.split }} &middot; test n = {{ c.protocol.sizes['test'] | number }} &middot; trained {{ c.trained_at }}</p>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr><th>Head</th><th>ROC-AUC</th><th>PR-AUC</th><th>F1</th><th>Precision</th><th>Recall</th><th>Brier</th><th>ECE</th><th>Followers-only AUC</th></tr>
+          </thead>
+          <tbody>
+            @for (h of [{ k: 'rav', n: 'Breakout (RAV)' }, { k: 'reach', n: 'Raw reach' }]; track h.k) {
+              @let m = h.k === 'rav' ? c.heads.rav : c.heads.reach;
+              <tr>
+                <td>{{ h.n }}</td>
+                <td>{{ m.test_metrics.roc_auc | number: '1.3-3' }}</td>
+                <td>{{ m.test_metrics.pr_auc | number: '1.3-3' }}</td>
+                <td>{{ m.test_metrics.f1 | number: '1.3-3' }}</td>
+                <td>{{ m.test_metrics.precision | number: '1.3-3' }}</td>
+                <td>{{ m.test_metrics.recall | number: '1.3-3' }}</td>
+                <td>{{ m.test_metrics.brier | number: '1.3-3' }}</td>
+                <td>{{ m.test_metrics.ece | number: '1.3-3' }}</td>
+                <td>{{ m.followers_only_baseline.roc_auc | number: '1.3-3' }}</td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    </section>
+    <section class="two">
+      @for (h of [{ k: 'reach', n: 'Raw reach head' }, { k: 'rav', n: 'Breakout (RAV) head' }]; track h.k) {
+        <div class="panel">
+          <h3>{{ h.n }} &mdash; feature importance</h3>
+          @for (i of importance(h.k === 'rav' ? 'rav' : 'reach'); track i.feature) {
+            <div class="hbar" [title]="i.feature + ': ' + i.importance">
+              <span class="lab">{{ i.feature }}</span>
+              <span class="track"><span [style.width.%]="i.width"></span></span>
+              <span class="num">{{ i.importance | number: '1.1-1' }}</span>
+            </div>
+          }
+        </div>
+      }
+    </section>
+  } @else {
+    <section class="panel empty"><h3>Model card unavailable</h3><p class="muted">Start the backend to load it.</p></section>
+  }
+</main>
+}
+
+<footer>
+  Angular 22 &middot; Flask 3.1 &middot; CatBoost &middot; Docker Compose &middot; GitHub Actions &mdash; research prototype, not production advice.
+</footer>
