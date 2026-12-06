@@ -1,4 +1,4 @@
-# Social Media Virality Studio — Reach-Adjusted Virality (RAV)
+# Social Media Virality Studio -- Reach-Adjusted Virality (RAV)
 
 **Muhammad Rehan Azhar · 232074 · DevOps Lab 13 (Full-stack + Docker + GitHub Actions) and research project**
 
