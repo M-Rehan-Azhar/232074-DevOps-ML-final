@@ -20,6 +20,10 @@
 .status.online i { background: var(--good); box-shadow: 0 0 0 3px #d7f0df; }
 .status.offline i { background: var(--neg); }
 .status.offline { color: #a3181a; }
+.status.static i { background: #f2a600; box-shadow: 0 0 0 3px #fdf0cc; }
+.pages-banner { max-width: 1360px; margin: 16px auto 0; padding: 11px 16px; border-radius: 10px; background: var(--warn-bg);
+  border: 1px solid #f3dc9c; font-size: .88rem; width: calc(100% - 56px); }
+.pages-banner code { background: rgba(0,0,0,.06); padding: 1px 5px; border-radius: 4px; }
 
 /* layout */
 .layout { display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr); gap: 22px; padding: 24px 28px; max-width: 1360px; margin: 0 auto; align-items: start; }

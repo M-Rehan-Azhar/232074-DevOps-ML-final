@@ -16,11 +16,20 @@
     <i></i>
     @switch (apiState()) {
       @case ('online') { API online &middot; v{{ modelVersion() }} }
+      @case ('static') { Static demo &middot; GitHub Pages }
       @case ('offline') { API offline }
       @default { Checking API&hellip; }
     }
   </span>
 </header>
+
+@if (staticDemo) {
+  <div class="pages-banner" role="note">
+    <b>Static demo on GitHub Pages.</b> Pages can only host static files, so there is no Flask backend here.
+    Press <b>Load sample</b> to see real, pre-computed model output for the sample post. For live predictions on any
+    input, run the project with <code>docker compose up</code> and open <code>http://localhost:4200</code>.
+  </div>
+}
 
 @if (tab() === 'predict') {
 <main class="layout">

@@ -2,6 +2,8 @@
 
 **Muhammad Rehan Azhar · 232074 · DevOps Lab 13 (Full-stack + Docker + GitHub Actions) and research project**
 
+Static demo on GitHub Pages: https://m-rehan-azhar.github.io/232074-DevOps-ML-final/
+
 An Angular 22 + Flask 3.1 application that serves two calibrated CatBoost models,
 packaged with Docker and Docker Compose and checked on every push by GitHub Actions
 (lint → tests → ML quality gate → Docker build → container smoke test).
@@ -119,6 +121,7 @@ powershell -ExecutionPolicy Bypass -File scripts\reproduce.ps1
 | `ml/train.py` | production models, model card, CI evaluation slice, sample payload, `frontend/src/app/feature-schema.ts` |
 | `ml/planner_audit.py` | E7 optimizer's-curse audit → `research/results/planner_audit.json` |
 | `ml/figures.py` | `research/figures/*.png` |
+| `ml/export_demo.py` | pre-computed API responses for the GitHub Pages demo (`frontend/public/demo/*.json`) |
 
 Fixes relative to the original notebook (`notebooks/social_media_virality_final.ipynb`, kept for provenance):
 
@@ -144,7 +147,15 @@ Fixes relative to the original notebook (`notebooks/social_media_virality_final.
 | frontend | Node 24, `npm ci`, Vitest unit tests, production `ng build` |
 | docker | `docker compose build`, `up --wait` on health checks, curl smoke tests through nginx, logs on failure, `down` |
 
-What it does **not** do: push images to a registry, deploy to a server, or prove the model
+`.github/workflows/pages.yml` publishes the Angular app to **GitHub Pages** on every push to
+`main`: https://m-rehan-azhar.github.io/232074-DevOps-ML-final/
+
+GitHub Pages hosts static files only, so the Pages site runs in **static demo mode**: it shows
+the model card and real, pre-computed results for the sample post (press **Load sample**), and
+explains that live predictions on any input need the Docker Compose stack. One-time setup:
+*Settings → Pages → Build and deployment → Source: GitHub Actions*.
+
+What CI does **not** do: push images to a registry, deploy the backend to a server, or prove the model
 is useful in the real world. A green check means the code is lint-clean, the tests pass,
 the shipped model meets its own model card on held-out data, and both images build and
 answer HTTP requests.

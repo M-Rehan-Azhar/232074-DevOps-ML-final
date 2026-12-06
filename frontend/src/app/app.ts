@@ -30,12 +30,13 @@ const STEPS: Record<string, number> = {
 })
 export class App {
   private api = inject(PredictionService);
+  readonly staticDemo = this.api.staticDemo;
 
   readonly groups = GROUPS.map(g => ({ ...g, fields: FEATURES.filter(f => f.group === g.id) }));
   readonly tab = signal<'predict' | 'model'>('predict');
   values: Record<string, Value> = {};
 
-  readonly apiState = signal<'checking' | 'online' | 'offline'>('checking');
+  readonly apiState = signal<'checking' | 'online' | 'offline' | 'static'>('checking');
   readonly modelVersion = signal('');
   readonly card = signal<ModelCard | null>(null);
 
@@ -67,7 +68,7 @@ export class App {
   constructor() {
     this.reset();
     this.api.health().subscribe({
-      next: h => { this.apiState.set('online'); this.modelVersion.set(h.model_version); },
+      next: h => { this.apiState.set(this.staticDemo ? 'static' : 'online'); this.modelVersion.set(h.model_version); },
       error: () => this.apiState.set('offline'),
     });
     this.api.modelCard().subscribe({ next: c => this.card.set(c), error: () => undefined });
@@ -136,7 +137,8 @@ export class App {
     return out;
   }
 
-  private apiError(err: { status?: number; error?: { error?: string; fields?: Record<string, string> } }) {
+  private apiError(err: { status?: number; staticDemo?: boolean; error?: { error?: string; fields?: Record<string, string> } }) {
+    if (err.staticDemo) return err.error?.error ?? 'Static demo.';
     if (!err.status) return 'Cannot reach the API. Is the Flask backend running?';
     const fields = err.error?.fields ? ' — ' + Object.entries(err.error.fields).map(([k, v]) => `${k} ${v}`).join('; ') : '';
     return `API error ${err.status}: ${err.error?.error ?? 'request failed'}${fields}`;
@@ -152,7 +154,7 @@ export class App {
       next: r => {
         this.result.set(r); this.stale.set(false); this.plan.set(null);
         this.lastHour.set(Number(body['hour_of_day'])); this.loading.set(false);
-        this.apiState.set('online');
+        if (!this.staticDemo) this.apiState.set('online');
       },
       error: e => { this.error.set(this.apiError(e)); this.loading.set(false); },
     });

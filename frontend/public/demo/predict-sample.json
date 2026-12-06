@@ -1,0 +1,100 @@
+{
+ "reach": {
+  "probability": 0.6338028169014084,
+  "raw_score": 0.8351957639248467,
+  "threshold": 0.3368421052631579,
+  "prediction": 1,
+  "label": "Likely top-quartile reach",
+  "base_rate": 0.24964069177541096,
+  "lift": 2.5388602010108534
+ },
+ "rav": {
+  "probability": 0.29697766097240463,
+  "raw_score": 0.5886177635304249,
+  "threshold": 0.20756302521008405,
+  "prediction": 1,
+  "label": "Above-typical breakout chance",
+  "base_rate": 0.2296907569743868,
+  "lift": 1.2929456321375663
+ },
+ "audience_percentile": 88.11881188118812,
+ "explanation": {
+  "rav": [
+   {
+    "feature": "followers",
+    "label": "Followers",
+    "value": 11218.0,
+    "contribution": 0.38026860216655284
+   },
+   {
+    "feature": "follower_growth_rate",
+    "label": "Follower growth rate",
+    "value": 5.83,
+    "contribution": 0.04172831389710915
+   },
+   {
+    "feature": "sentiment_category",
+    "label": "Sentiment",
+    "value": "Positive",
+    "contribution": 0.02725894816264311
+   },
+   {
+    "feature": "toxicity_score",
+    "label": "Toxicity",
+    "value": 35.0,
+    "contribution": -0.025301144461853577
+   },
+   {
+    "feature": "sentiment_negative",
+    "label": "Negative tone",
+    "value": 0.145,
+    "contribution": 0.023537141683355457
+   },
+   {
+    "feature": "day_of_week",
+    "label": "Day of week",
+    "value": "Sun",
+    "contribution": 0.019250576711453367
+   }
+  ],
+  "reach": [
+   {
+    "feature": "followers",
+    "label": "Followers",
+    "value": 11218.0,
+    "contribution": 1.9285047297510896
+   },
+   {
+    "feature": "follower_growth_rate",
+    "label": "Follower growth rate",
+    "value": 5.83,
+    "contribution": 0.22833393619438133
+   },
+   {
+    "feature": "content_length",
+    "label": "Content length",
+    "value": 41.0,
+    "contribution": 0.01445813811480556
+   },
+   {
+    "feature": "verified",
+    "label": "Verified account",
+    "value": 0.0,
+    "contribution": -0.007557226677853753
+   },
+   {
+    "feature": "hour_of_day",
+    "label": "Posting hour",
+    "value": 9.0,
+    "contribution": 0.007431764821459396
+   },
+   {
+    "feature": "sentiment_category",
+    "label": "Sentiment",
+    "value": "Positive",
+    "contribution": 0.006469341074916263
+   }
+  ]
+ },
+ "disclaimer": "Research prototype. Probabilities are calibrated on held-out accounts from one public dataset and are not a guarantee of real-world reach."
+}

@@ -1,6 +1,7 @@
 import { Injectable, inject } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
-import { Observable } from 'rxjs';
+import { Observable, throwError } from 'rxjs';
+import { SAMPLE_RECORD } from './feature-schema';
 
 export type Payload = Record<string, string | number>;
 
@@ -116,24 +117,50 @@ export interface Health {
   heads: string[];
 }
 
-/** All calls are same-origin (/api): proxied by `ng serve` in development and by nginx in Docker. */
+/**
+ * All calls are same-origin (/api): proxied by `ng serve` in development and by nginx in Docker.
+ *
+ * On GitHub Pages there is no backend (Pages serves static files only). There the
+ * service reads pre-computed responses from `demo/*.json` (written by
+ * `ml/export_demo.py` from the real API) and only the sample post can be scored.
+ */
 @Injectable({ providedIn: 'root' })
 export class PredictionService {
   private http = inject(HttpClient);
+  readonly staticDemo = typeof window !== 'undefined' && window.location.hostname.endsWith('github.io');
+
+  private isSample(payload: Payload) {
+    return Object.keys(SAMPLE_RECORD).every(k => String(payload[k]) === String(SAMPLE_RECORD[k]));
+  }
+
+  private notAvailable(): Observable<never> {
+    return throwError(() => ({
+      status: 0,
+      staticDemo: true,
+      error: { error: 'This GitHub Pages site is a static demo: only the sample post has a pre-computed result. ' +
+        'Run the app with Docker (docker compose up) for live predictions.' },
+    }));
+  }
 
   health(): Observable<Health> {
-    return this.http.get<Health>('/api/health');
+    return this.http.get<Health>(this.staticDemo ? 'demo/health.json' : '/api/health');
   }
 
   modelCard(): Observable<ModelCard> {
-    return this.http.get<ModelCard>('/api/model-card');
+    return this.http.get<ModelCard>(this.staticDemo ? 'demo/model-card.json' : '/api/model-card');
   }
 
   predict(payload: Payload): Observable<PredictResponse> {
+    if (this.staticDemo) {
+      return this.isSample(payload) ? this.http.get<PredictResponse>('demo/predict-sample.json') : this.notAvailable();
+    }
     return this.http.post<PredictResponse>('/api/predict', payload);
   }
 
   plan(payload: Payload): Observable<PlanResponse> {
+    if (this.staticDemo) {
+      return this.isSample(payload) ? this.http.get<PlanResponse>('demo/plan-sample.json') : this.notAvailable();
+    }
     return this.http.post<PlanResponse>('/api/plan', payload);
   }
 }
